@@ -1,0 +1,17 @@
+.env
+
+__pycache__/
+
+*.pyc
+
+docker/postgres/data/
+
+docker/qdrant/storage/
+
+embeddings/
+
+crops/
+
+output/
+
+logs/

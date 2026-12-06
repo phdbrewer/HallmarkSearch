@@ -1,0 +1,51 @@
+services:
+
+  postgres:
+
+    image: postgres:17
+
+    container_name: hallmark-postgres
+
+    restart: unless-stopped
+
+    environment:
+   
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+
+      - "5432:5432"
+
+    volumes:
+
+      - ../postgres/data:/var/lib/postgresql/data
+
+  qdrant:
+
+    image: qdrant/qdrant
+    container_name: hallmark-qdrant
+    restart: unless-stopped
+    ports:
+
+      - "6333:6333"
+
+    volumes:
+
+      - ../qdrant/storage:/qdrant/storage
+
+  pgadmin:
+      image: dpage/pgadmin4
+      container_name: hallmark-pgadmin
+      restart: unless-stopped
+
+      environment:
+        PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+        PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+
+      ports:
+        - "5050:80"
+
+      depends_on:
+        - postgres

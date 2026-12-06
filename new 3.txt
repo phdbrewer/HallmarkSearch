@@ -1,0 +1,71 @@
+D:\HallmarkSearch
+├── books
+├── scripts
+├── qdrant
+├── thumbnails
+└── crops
+
+
+pip install torch torchvision
+pip install transformers
+pip install pymupdf
+pip install pillow
+pip install qdrant-client
+pip install opencv-python
+pip install pandas
+pip install fastapi
+pip install gradio
+pip install paddleocr
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+
+python.exe -m pip install --upgrade pip
+
+python Z:\HallmarkSearch\scripts\test_embedding.py
+
+Get-ChildItem -Path C:\Users\whbco -Filter page1.jpg -Recurse
+
+
+Get-ChildItem Z:\HallmarkSearch -Filter *.npy -Recurse
+
+
+
+Z:\HallmarkSearch\scripts\create_collection.py:12: DeprecationWarning: `recreate_collection` method is deprecated and will be removed in the future. Use `collection_exists` to check collection existence and `create_collection` instead.
+
+
+python Z:\HallmarkSearch\scripts\search_by_image.py Z:\HallmarkSearch\test\test.jpg	  
+
+regardless of:
+
+rotation
+scale
+lighting
+contrast
+scan quality
+slight perspective distortion
+
+In computer vision this is called invariance.
+My expectation is that once you're comparing hallmark crops against hallmark crops, your search quality will improve dramatically. Only after that would I invest effort in edge maps, contrast-enhanced versions, and other techniques specifically designed to handle partially visible marks.
+
+start service:		
+ & Z:\HallmarkSearch\scripts\start_stack.ps1
+ 
+ stop service:
+  & Z:\HallmarkSearch\scripts\stop_stack.ps1
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+

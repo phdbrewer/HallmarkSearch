@@ -1,0 +1,79 @@
+sudo apt update
+sudo apt install clamav clamav-daemon -y
+
+
+
+
+
+
+
+
+sudo mount -t ntfs3 -o uid=33,gid=33,umask=007,windows_names /dev/sdX1 /mnt/nextcloud-usb1
+sudo mount -t ntfs3 -o uid=33,gid=33,umask=007,windows_names /dev/sdX1 /mnt/nextcloud-usb2
+
+
+echo "UUID=YOUR-UUID /mnt/nextcloud-usb ntfs3 uid=33,gid=33,umask=007,windows_names,nofail 0 0" | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload
+sudo mount -a
+
+###########
+lsblk -f
+
+sda
+└─sda1      ntfs            Shared Drive          94CC0AC3CC0A9F9A		(mount point)
+
+sdb
+├─sdb1      vfat    FAT32   EFI                   67E3-17ED
+└─sdb2      ntfs            Images-2022-23 Backup C4AA82A2AA82909A		(mount point)
+
+sudo apt update
+sudo apt install ntfs-3g -y
+
+sudo mkdir -p /mnt/usb1
+sudo mkdir -p /mnt/usb2
+
+sudo blkid /dev/sdb1
+/dev/sdb1: LABEL_FATBOOT="EFI" LABEL="EFI" UUID="67E3-17ED" BLOCK_SIZE="512" TYPE="vfat" PARTLABEL="EFI System Partition" PARTUUID="75cf67be-2ca9-4040-a9b7-b169debdee44"
+
+ sudo blkid /dev/sdb2
+/dev/sdb2: LABEL="Images-2022-23 Backup" BLOCK_SIZE="512" UUID="C4AA82A2AA82909A" TYPE="ntfs" PARTUUID="188ce601-7285-4847-9c78-a53e37303baf"
+
+
+sudo nano /etc/fstab
+
+UUID=1C4AA82A2AA82909A /mnt/usb1 ntfs3 defaults,uid=33,gid=33,umask=002 0 0
+
+sudo mount -a
+mount: /mnt/usb1: can't find UUID=1C4AA82A2AA82909A.
+mount: (hint) your fstab has been modified, but systemd still uses
+       the old version; use 'systemctl daemon-reload' to reload.
+	   
+sudo docker exec -u www-data nextcloud-aio-nextcloud php occ maintenance:mode --off	   
+	   
+	   
+	   
+	sudo docker exec -u www-data nextcloud-aio-nextcloud php occ versions:cleanup
+   
+
+Initial Nextcloud username: admin
+
+Initial Nextcloud password: a6c8571d66c1de22372a81ce3e705647b7abdae5474f7c74
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

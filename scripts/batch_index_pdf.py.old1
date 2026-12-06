@@ -1,0 +1,198 @@
+import os
+import json
+import numpy as np
+import pymupdf
+import torch
+
+from PIL import Image
+from transformers import AutoProcessor
+from transformers import AutoModel
+
+from datetime import datetime
+import time
+# -----------------
+# GET DATE / TIME
+# -----------------
+start_time = time.time()
+
+# -----------------
+# SETTINGS
+# -----------------
+
+PDF_FILE = r"Z:\HallmarkSearch\books\booklet-waffensammlung.pdf"
+
+OUTPUT_DIR = r"Z:\HallmarkSearch\output"
+
+EMBEDDING_DIR = r"Z:\HallmarkSearch\embeddings"
+
+METADATA_DIR = r"Z:\HallmarkSearch\metadata"
+
+MODEL_NAME = "google/siglip-so400m-patch14-384"
+# -----------------
+# 
+# -----------------
+
+
+# -----------------
+# LOAD MODEL
+# -----------------
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+print(f"Using device: {device}")
+
+processor = AutoProcessor.from_pretrained(
+    MODEL_NAME
+)
+
+model = AutoModel.from_pretrained(
+    MODEL_NAME
+)
+
+model.to(device)
+
+print("Model loaded")
+
+# -----------------
+# OPEN PDF
+# -----------------
+
+doc = pymupdf.open(PDF_FILE)
+
+total_pages = len(doc)
+
+print(f"Pages found: {total_pages}")
+
+# -----------------
+# PROCESS PAGES
+# -----------------
+
+for page_num in range(total_pages):
+    
+    # LOGGING
+    elapsed = time.time() - start_time
+
+    pages_done = page_num + 1
+
+    pages_remaining = total_pages - pages_done
+
+    rate = pages_done / elapsed
+
+    eta_seconds = (
+        pages_remaining / rate
+    ) if rate > 0 else 0
+
+    eta_minutes = eta_seconds / 60
+
+    print(
+        f"[{datetime.now():%H:%M:%S}] "
+        f"Page {pages_done}/{total_pages} "
+        f"({pages_done/total_pages*100:.1f}%) "
+        f"Rate: {rate:.2f} pages/sec "
+        f"ETA: {eta_minutes:.1f} min"
+    )
+
+    page = doc[page_num]
+
+    print(
+        f"Processing page "
+        f"{page_num+1}/{total_pages}"
+    )
+
+    zoom = 2
+
+    pix = page.get_pixmap(
+        matrix=pymupdf.Matrix(
+            zoom,
+            zoom
+        )
+    )
+
+    image_file = os.path.join(
+        OUTPUT_DIR,
+        f"page_{page_num+1:05d}.jpg"
+    )
+
+    pix.save(image_file)
+
+	ocr_result = ocr.ocr(
+		image_file,
+		cls=True
+	)
+
+	ocr_text = []
+
+	for line in ocr_result[0]:
+
+		text = line[1][0]
+
+		ocr_text.append(text)
+
+	ocr_text = "\n".join(
+		ocr_text
+	)
+
+    image = Image.open(
+        image_file
+    ).convert("RGB")
+
+    inputs = processor(
+        images=image,
+        return_tensors="pt"
+    )
+
+    inputs = {
+        k: v.to(device)
+        for k, v in inputs.items()
+    }
+
+    with torch.no_grad():
+
+        outputs = model.vision_model(
+            **inputs
+        )
+
+    embedding = (
+        outputs.pooler_output
+        .cpu()
+        .numpy()
+    )
+
+    embedding_file = os.path.join(
+        EMBEDDING_DIR,
+        f"page_{page_num+1:05d}.npy"
+    )
+
+    np.save(
+        embedding_file,
+        embedding
+    )
+
+    metadata = {
+        "page": page_num + 1,
+        "image_file": image_file,
+        "embedding_file":
+            embedding_file,
+        "pdf":
+            PDF_FILE
+    }
+
+    metadata_file = os.path.join(
+        METADATA_DIR,
+        f"page_{page_num+1:05d}.json"
+    )
+
+    with open(
+        metadata_file,
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        json.dump(
+            metadata,
+            f,
+            indent=2
+        )
+
+print()
+print("Finished")
