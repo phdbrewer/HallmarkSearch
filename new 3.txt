@@ -54,7 +54,139 @@ start service:
  stop service:
   & Z:\HallmarkSearch\scripts\stop_stack.ps1
   
+  Git:
+  git init
+  git .
+  git status
+  git config --global user.name "Bill Brewer"		# if needed
+  git config --global user.email "admin@phdbrewer.com"
   
+  git config --list
+  git add .		#add files
+    git status		#check
+  git commit -m "Initial HallmarkSearch infrastructure" 
+	
+  git remote add origin https://github.com/yourname/HallmarkSearch.git
+  git remote -v
+  git branch -M main
+  git push -u origin main
+  
+  
+  git add .
+
+git commit -m "Add architecture documentation and schema v001"
+
+
+git add sql/schema_v001.sql
+
+git commit -m "Add PostgreSQL schema v001"
+git push
+
+
+
+
+
+
+create db from file
+Get-Content Z:\HallmarkSearch\sql\schema_v001.sql | docker exec -i hallmark-postgres psql -U hallmark -d hallmark
+
+PS Z:\HallmarkSearch> Get-Content Z:\HallmarkSearch\sql\schema_v001.sql |
+>> docker exec -i hallmark-postgres psql -U hallmark -d hallmark
+CREATE EXTENSION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+PS Z:\HallmarkSearch> docker exec -it hallmark-postgres psql -U hallmark -d hallmark
+psql (17.12 (Debian 17.12-1.pgdg13+1))
+Type "help" for help.
+
+hallmark=# /dt
+hallmark-# \dt
+             List of relations
+ Schema |     Name      | Type  |  Owner
+--------+---------------+-------+----------
+ public | books         | table | hallmark
+ public | entries       | table | hallmark
+ public | entry_aliases | table | hallmark
+ public | marks         | table | hallmark
+ public | pages         | table | hallmark
+(5 rows)
+
+hallmark-# \d books
+                                    Table "public.books"
+      Column      |            Type             | Collation | Nullable |      Default
+------------------+-----------------------------+-----------+----------+--------------------
+ id               | uuid                        |           | not null | uuid_generate_v4()
+ title            | text                        |           | not null |
+ short_title      | text                        |           |          |
+ author           | text                        |           |          |
+ language_code    | character varying(10)       |           |          |
+ publication_year | integer                     |           |          |
+ volume           | text                        |           |          |
+ edition          | text                        |           |          |
+ total_pages      | integer                     |           |          |
+ source_file      | text                        |           |          |
+ notes            | text                        |           |          |
+ created_at       | timestamp without time zone |           | not null | now()
+ updated_at       | timestamp without time zone |           | not null | now()
+Indexes:
+    "books_pkey" PRIMARY KEY, btree (id)
+Referenced by:
+    TABLE "pages" CONSTRAINT "fk_pages_book" FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
+
+hallmark-# \q
+
+
+docker compose `
+  --env-file Z:\HallmarkSearch\.env `
+  -f Z:\HallmarkSearch\docker\compose\docker-compose.yml `
+  down
+
+
+
+
+
+
+
+
+ "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "Z:\\HallmarkSearch\\docker\\postgres\\data",
+                "Destination": "/var/lib/postgresql/data",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  
+  
+  
+  
+  
+  
+  git 
 
 
 

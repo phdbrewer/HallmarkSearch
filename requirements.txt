@@ -1,0 +1,8 @@
+python-dotenv
+psycopg[binary]
+qdrant-client
+numpy
+pymupdf
+pillow
+torch
+transformers
