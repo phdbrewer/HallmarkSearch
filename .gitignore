@@ -15,3 +15,10 @@ crops/
 output/
 
 logs/
+
+books/
+metadata/
+output/
+embeddings/
+crops/
+logs/
