@@ -16,9 +16,4 @@ output/
 
 logs/
 
-books/
-metadata/
-output/
-embeddings/
-crops/
-logs/
+data/
