@@ -1,8 +1,21 @@
+-- ============================================================
+-- HallmarkSearch
+-- Schema Version 001
+--
+-- Purpose:
+-- Multilingual firearms-maker and hallmark research database
+--
+-- PostgreSQL is the system of record.
+-- Qdrant is used only for vector/image search.
+-- ============================================================
+
+
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
---------------------------------------------------
+
+-- ============================================================
 -- BOOKS
---------------------------------------------------
+-- ============================================================
 
 CREATE TABLE books (
 
@@ -15,23 +28,31 @@ CREATE TABLE books (
 
     author TEXT,
 
-    language_code TEXT,
+    language_code VARCHAR(10),
 
     publication_year INTEGER,
 
     volume TEXT,
 
+    edition TEXT,
+
     total_pages INTEGER,
 
     source_file TEXT,
 
-    created_at TIMESTAMP
+    notes TEXT,
+
+    created_at TIMESTAMP NOT NULL
+        DEFAULT NOW(),
+
+    updated_at TIMESTAMP NOT NULL
         DEFAULT NOW()
 );
 
---------------------------------------------------
+
+-- ============================================================
 -- PAGES
---------------------------------------------------
+-- ============================================================
 
 CREATE TABLE pages (
 
@@ -42,106 +63,155 @@ CREATE TABLE pages (
 
     page_number INTEGER NOT NULL,
 
-    image_file TEXT,
+    page_image_file TEXT,
 
     ocr_text TEXT,
 
     translated_text TEXT,
 
-    language_code TEXT,
+    language_code VARCHAR(10),
 
-    created_at TIMESTAMP
+    created_at TIMESTAMP NOT NULL
         DEFAULT NOW(),
 
-    FOREIGN KEY (book_id)
+    updated_at TIMESTAMP NOT NULL
+        DEFAULT NOW(),
+
+    CONSTRAINT fk_pages_book
+        FOREIGN KEY (book_id)
         REFERENCES books(id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+
+    CONSTRAINT uq_book_page
+        UNIQUE (
+            book_id,
+            page_number
+        )
 );
 
---------------------------------------------------
--- MAKERS
---------------------------------------------------
 
-CREATE TABLE makers (
-
-    id UUID PRIMARY KEY
-        DEFAULT uuid_generate_v4(),
-
-    canonical_name TEXT NOT NULL,
-
-    city TEXT,
-
-    region TEXT,
-
-    country TEXT,
-
-    year_start INTEGER,
-
-    year_end INTEGER,
-
-    notes TEXT
-);
-
---------------------------------------------------
--- MAKER ALIASES
---------------------------------------------------
-
-CREATE TABLE maker_aliases (
-
-    id UUID PRIMARY KEY
-        DEFAULT uuid_generate_v4(),
-
-    maker_id UUID NOT NULL,
-
-    alias_name TEXT NOT NULL,
-
-    FOREIGN KEY (maker_id)
-        REFERENCES makers(id)
-        ON DELETE CASCADE
-);
-
---------------------------------------------------
--- BOOK ENTRIES
---------------------------------------------------
+-- ============================================================
+-- ENTRIES
+--
+-- Stöckel defines these core elements:
+--
+-- Name
+-- First Name
+-- Place
+-- District / Region
+-- Country
+-- Dates
+-- Profession
+-- Address
+-- Family Relations
+-- Remarks
+-- Sources
+-- ============================================================
 
 CREATE TABLE entries (
 
     id UUID PRIMARY KEY
         DEFAULT uuid_generate_v4(),
 
-    maker_id UUID,
-
     page_id UUID NOT NULL,
+
+    surname TEXT NOT NULL,
+
+    given_name TEXT,
+
+    place TEXT,
+
+    district TEXT,
+
+    country TEXT,
+
+    year_earliest INTEGER,
+
+    year_latest INTEGER,
+
+    profession TEXT,
+
+    address TEXT,
+
+    family_relations TEXT,
+
+    remarks TEXT,
+
+    sources TEXT,
 
     raw_text TEXT,
 
     translated_text TEXT,
 
-    confidence NUMERIC,
+    confidence NUMERIC(5,4),
 
-    created_at TIMESTAMP
+    created_at TIMESTAMP NOT NULL
         DEFAULT NOW(),
 
-    FOREIGN KEY (maker_id)
-        REFERENCES makers(id),
+    updated_at TIMESTAMP NOT NULL
+        DEFAULT NOW(),
 
-    FOREIGN KEY (page_id)
+    CONSTRAINT fk_entries_page
+        FOREIGN KEY (page_id)
         REFERENCES pages(id)
         ON DELETE CASCADE
 );
 
---------------------------------------------------
--- MARK IMAGES
---------------------------------------------------
+
+-- ============================================================
+-- ENTRY ALIASES
+--
+-- Examples:
+--
+-- Müller
+-- Mueller
+-- Muller
+--
+-- spelling variants
+-- OCR corrections
+-- alternative name forms
+-- ============================================================
+
+CREATE TABLE entry_aliases (
+
+    id UUID PRIMARY KEY
+        DEFAULT uuid_generate_v4(),
+
+    entry_id UUID NOT NULL,
+
+    alias_name TEXT NOT NULL,
+
+    alias_type TEXT,
+
+    created_at TIMESTAMP NOT NULL
+        DEFAULT NOW(),
+
+    CONSTRAINT fk_alias_entry
+        FOREIGN KEY (entry_id)
+        REFERENCES entries(id)
+        ON DELETE CASCADE
+);
+
+
+-- ============================================================
+-- MARKS
+--
+-- A single entry may have:
+--
+-- 0 marks
+-- 1 mark
+-- many marks
+--
+-- Image search occurs through Qdrant.
+-- PostgreSQL stores the relationship and metadata.
+-- ============================================================
 
 CREATE TABLE marks (
 
     id UUID PRIMARY KEY
         DEFAULT uuid_generate_v4(),
 
-    entry_id UUID,
-
-    page_id UUID NOT NULL,
+    entry_id UUID NOT NULL,
 
     crop_file TEXT,
 
@@ -149,37 +219,41 @@ CREATE TABLE marks (
 
     qdrant_point_id BIGINT,
 
-    created_at TIMESTAMP
+    description TEXT,
+
+    notes TEXT,
+
+    created_at TIMESTAMP NOT NULL
         DEFAULT NOW(),
 
-    FOREIGN KEY (entry_id)
-        REFERENCES entries(id),
+    updated_at TIMESTAMP NOT NULL
+        DEFAULT NOW(),
 
-    FOREIGN KEY (page_id)
-        REFERENCES pages(id)
+    CONSTRAINT fk_marks_entry
+        FOREIGN KEY (entry_id)
+        REFERENCES entries(id)
         ON DELETE CASCADE
 );
 
---------------------------------------------------
--- TRANSLATIONS
---------------------------------------------------
 
-CREATE TABLE translations (
+-- ============================================================
+-- INDEXES
+-- ============================================================
 
-    id UUID PRIMARY KEY
-        DEFAULT uuid_generate_v4(),
+CREATE INDEX idx_entries_surname
+    ON entries(surname);
 
-    page_id UUID,
+CREATE INDEX idx_entries_place
+    ON entries(place);
 
-    original_language TEXT,
+CREATE INDEX idx_entries_country
+    ON entries(country);
 
-    translated_language TEXT,
+CREATE INDEX idx_entries_profession
+    ON entries(profession);
 
-    original_text TEXT,
+CREATE INDEX idx_alias_name
+    ON entry_aliases(alias_name);
 
-    translated_text TEXT,
-
-    FOREIGN KEY (page_id)
-        REFERENCES pages(id)
-        ON DELETE CASCADE
-);
+CREATE INDEX idx_page_number
+    ON pages(page_number);
