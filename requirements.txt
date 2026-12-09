@@ -1,3 +1,4 @@
+pypdf
 python-dotenv
 psycopg[binary]
 qdrant-client
@@ -6,3 +7,4 @@ pymupdf
 pillow
 torch
 transformers
+pypdf

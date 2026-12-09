@@ -1,21 +1,16 @@
-from pathlib import Path
-from dotenv import load_dotenv
 
-import os
-import sys
-
-import psycopg
 from qdrant_client import QdrantClient
+from pathlib import Path
+import sys
+import psycopg
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-
-ROOT = Path(
-    r"Z:\HallmarkSearch"
+sys.path.insert(
+    0,
+    str(PROJECT_ROOT)
 )
 
-load_dotenv(
-    ROOT / ".env"
-)
-
+from hallmark_config.settings import *
 
 def check_directory(
     directory
@@ -39,25 +34,12 @@ def check_directory(
 def check_postgres():
 
     try:
-
         conn = psycopg.connect(
-
             host="localhost",
-
             port=5432,
-
-            dbname=os.getenv(
-                "POSTGRES_DB"
-            ),
-
-            user=os.getenv(
-                "POSTGRES_USER"
-            ),
-
-            password=os.getenv(
-                "POSTGRES_PASSWORD"
-            )
-
+            dbname=POSTGRES_DB,
+            user=POSTGRES_USER,
+            password=POSTGRES_PASSWORD
         )
 
         cur = conn.cursor()
@@ -92,7 +74,29 @@ def check_postgres():
 
         return False
 
+def check_module(name):
 
+    try:
+
+        __import__(name)
+
+        print(
+            f"[PASS] Python Module: {name}"
+        )
+
+        return True
+
+    except Exception as e:
+
+        print(
+            f"[FAIL] Python Module: {name}"
+        )
+
+        print(e)
+
+        return False
+        
+        
 def check_qdrant():
 
     try:
@@ -153,25 +157,25 @@ def main():
 
     directories = [
 
-    ROOT / "config",
+    PROJECT_ROOT / "config",
 
-    ROOT / "data",
+    PROJECT_ROOT / "data",
 
-    ROOT / "data" / "books",
+    PROJECT_ROOT / "data" / "books",
 
-    ROOT / "data" / "crops",
+    PROJECT_ROOT / "data" / "crops",
 
-    ROOT / "data" / "embeddings",
+    PROJECT_ROOT / "data" / "embeddings",
 
-    ROOT / "data" / "logs",
+    PROJECT_ROOT / "data" / "logs",
 
-    ROOT / "data" / "metadata",
+    PROJECT_ROOT / "data" / "metadata",
 
-    ROOT / "docker",
+    PROJECT_ROOT / "docker",
 
-    ROOT / "scripts",
+    PROJECT_ROOT / "scripts",
 
-    ROOT / "sql"
+    PROJECT_ROOT / "sql"
 
 ]
 
@@ -185,6 +189,12 @@ def main():
                 directory
             )
         )
+
+    print()
+    check_module("psycopg")
+    check_module("dotenv")
+    check_module("qdrant_client")
+    check_module("pymupdf")
 
     print()
     print("Services")

@@ -1,54 +1,32 @@
 from pathlib import Path
-from dotenv import load_dotenv
-
-import os
+import sys
 import psycopg
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-
-ROOT = Path(
-    r"Z:\HallmarkSearch"
+sys.path.insert(
+    0,
+    str(PROJECT_ROOT)
 )
 
-load_dotenv(
-    ROOT / ".env"
-)
-
+from hallmark_config.settings import *
 
 EXPECTED_TABLES = {
-
     "books",
-
     "pages",
-
     "entries",
-
     "entry_aliases",
-
     "marks"
-
 }
 
 
 def get_connection():
 
     return psycopg.connect(
-
         host="localhost",
-
         port=5432,
-
-        dbname=os.getenv(
-            "POSTGRES_DB"
-        ),
-
-        user=os.getenv(
-            "POSTGRES_USER"
-        ),
-
-        password=os.getenv(
-            "POSTGRES_PASSWORD"
-        )
-
+        dbname=POSTGRES_DB,
+        user=POSTGRES_USER,
+        password=POSTGRES_PASSWORD
     )
 
 

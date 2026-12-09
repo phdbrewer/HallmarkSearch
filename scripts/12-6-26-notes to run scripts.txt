@@ -1,0 +1,37 @@
+
+
+
+
+
+
+
+
+
+1. run python as:
+python -m scripts.verify_book
+works without errors.
+
+check_schema.py functions
+check_stack.py functions
+load_book.py functions
+verify_pages.py functions
+verify_book functions
+added pypdf to requirements.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

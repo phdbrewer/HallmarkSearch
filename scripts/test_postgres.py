@@ -1,18 +1,15 @@
-from pathlib import Path
-from dotenv import load_dotenv
-
-import os
 import psycopg
+from pathlib import Path
+import sys
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-ROOT = Path(
-    r"Z:\HallmarkSearch"
+sys.path.insert(
+    0,
+    str(PROJECT_ROOT)
 )
 
-load_dotenv(
-    ROOT / ".env"
-)
-
+from hallmark_config.settings import *
 
 def main():
 
@@ -26,18 +23,9 @@ def main():
 
         port=5432,
 
-        dbname=os.getenv(
-            "POSTGRES_DB"
-        ),
-
-        user=os.getenv(
-            "POSTGRES_USER"
-        ),
-
-        password=os.getenv(
-            "POSTGRES_PASSWORD"
-        )
-
+        dbname=POSTGRES_DB,
+        user=POSTGRES_USER,
+        password=POSTGRES_PASSWORD
     )
 
     cur = conn.cursor()
